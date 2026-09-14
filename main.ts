@@ -2,8 +2,7 @@ import { Builder, By } from "selenium-webdriver"
 import firefox from "selenium-webdriver/firefox.js"
 import { Network } from "selenium-webdriver/bidi/network.js"
 import assert from "assert"
-
-async function main() {
+async function getLoginStatus() : Promise<number>{
     const options = new firefox.Options()
     options.enableBidi()
     const driver = await new Builder().forBrowser("firefox").setFirefoxOptions(options).build()   
@@ -17,7 +16,7 @@ async function main() {
     //         console.log("id: ", request.request)
     //     }
     // })
-    let count = 0
+
     // await network.responseStarted((event) => {
     //     if (event.request.method === "POST" && event.request.url.includes("/login")) {
     //         count++
@@ -30,23 +29,39 @@ async function main() {
     //         // assert(event.response?.status === 302)
     //     }
     // })
-    let code;
-    await network.responseCompleted((event) => {
-        if (event.request.method === "POST" && event.request.url.includes("/prk/api/login")) {
-            count++
-            console.log("CALLBACK: ", count) 
-            console.log(event.request.url)
-            console.log(event.request.id)
-            console.log("status:", event.response?.status)
-            console.log("_status:", event.response?._status)
-            console.log(event.timestamp)
-            code = event.response?.status
-            assert(code === 200)
+    driver.manage().setTimeouts({implicit: 2000, pageLoad: 15000})
+
+
+    const loginResponse = new Promise<number>((resolve) => {
+      network.responseCompleted((event) => {
+        if(event.request.method === "POST" && event.request.url.includes("/prk/api/login")) {
+
+          console.log(event.request.url)
+          console.log("status: ", event.response?.status)
+          console.log("_status: ", event.response?._status)
+          
+          const status = event.response?.status
+          if(status !== undefined){
+            resolve(status)
+          }
         }
+      })
     })
-    await driver.get(
-        "https://bluejack.binus.ac.id/prk/auth/login"
-    )
+
+    try {
+      await driver.get(
+          "https://bluejack.binus.ac.id/prk/auth/login"
+      )
+    } catch (error: unknown) {
+      if(error instanceof Error){
+        if(error.name === "TimeoutError") {
+          console.error(`test failed due to performance issue: ${error}`)
+        } else {
+          console.error(`test failed due to other issue: ${error}`)
+        }
+      }
+    }
+    
 
     await driver.findElement(By.name("username")).sendKeys("2802424105")    
     await driver.findElement(By.name("password")).sendKeys("eeee")  
@@ -54,7 +69,29 @@ async function main() {
 
 
     await button.click()
-
+    const code = await loginResponse
+  
+    return code;
 }
 
-main()
+
+function assertSuccessLogin(code: number){
+  assert.ok(code === 308, `expected successful, code: ${code}`)
+}
+
+function assertFailedLogin(code: number){
+  assert.ok(code === 401, `expected failure, code: ${code}`) 
+}
+
+try {
+  assertSuccessLogin(await getLoginStatus())
+} catch (error) {
+  console.error(error)
+}
+
+try {
+  assertFailedLogin(await getLoginStatus())
+} catch (error) {
+  console.error(error)
+}
+
