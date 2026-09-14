@@ -70,7 +70,7 @@ async function getLoginStatus() : Promise<number>{
 
     await button.click()
     const code = await loginResponse
-  
+    driver.quit() 
     return code;
 }
 
