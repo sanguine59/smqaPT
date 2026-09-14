@@ -76,11 +76,11 @@ async function getLoginStatus() : Promise<number>{
 
 
 function assertSuccessLogin(code: number){
-  assert.ok(code === 308, `expected successful, code: ${code}`)
+  assert.ok(code === 308, `expected successful (308), got code: ${code}`)
 }
 
 function assertFailedLogin(code: number){
-  assert.ok(code === 401, `expected failure, code: ${code}`) 
+  assert.ok(code === 401, `expected failure (401), got code: ${code}`) 
 }
 
 try {
