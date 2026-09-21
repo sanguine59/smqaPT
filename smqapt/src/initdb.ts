@@ -1,12 +1,11 @@
-import  sqlite3  from "sqlite3";
+import sqlite3 from 'sqlite3';
 
 export function initdb(): Promise<void> {
-
     return new Promise((resolve, reject) => {
         const db = new sqlite3.Database('./database.db', (err) => {
             if (err) {
-                console.error(err.message)
-                reject(err)
+                console.error(err.message);
+                reject(err);
             }
         });
 
@@ -41,13 +40,10 @@ export function initdb(): Promise<void> {
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
                 organizer_name VARCHAR(255) NOT NULL
             );
-            `
-            ,
+            `,
             (e) => {
                 db.close(() => (e ? reject(e) : resolve()));
-            }
-        )
-    })
-
-    
+            },
+        );
+    });
 }
