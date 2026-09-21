@@ -1,0 +1,66 @@
+{
+    "title": "Custom App Dashboard",
+    "uid": "custom-app-dashboard",
+    "schemaVersion": 39,
+    "time": { "from": "now-15m", "to": "now" },
+    "refresh": "5s",
+    "panels": [
+        {
+            "id": 1,
+            "type": "gauge",
+            "title": "Memory Usage",
+            "gridPos": { "h": 8, "w": 8, "x": 0, "y": 0 },
+            "datasource": { "type": "prometheus" },
+            "fieldConfig": {
+                "defaults": { "unit": "decmbytes" },
+                "overrides": []
+            },
+            "targets": [
+                {
+                    "refId": "A",
+                    "datasource": { "type": "prometheus" },
+                    "expr": "process_resident_memory_bytes / 1024 / 1024",
+                    "legendFormat": "resident memory"
+                }
+            ]
+        },
+        {
+            "id": 2,
+            "type": "stat",
+            "title": "Process Uptime",
+            "gridPos": { "h": 8, "w": 8, "x": 8, "y": 0 },
+            "datasource": { "type": "prometheus" },
+            "fieldConfig": {
+                "defaults": { "unit": "s" },
+                "overrides": []
+            },
+            "targets": [
+                {
+                    "refId": "A",
+                    "datasource": { "type": "prometheus" },
+                    "expr": "time() - process_start_time_seconds",
+                    "legendFormat": "uptime"
+                }
+            ]
+        },
+        {
+            "id": 3,
+            "type": "timeseries",
+            "title": "CPU Usage",
+            "gridPos": { "h": 8, "w": 8, "x": 16, "y": 0 },
+            "datasource": { "type": "prometheus" },
+            "fieldConfig": {
+                "defaults": { "unit": "percent" },
+                "overrides": []
+            },
+            "targets": [
+                {
+                    "refId": "A",
+                    "datasource": { "type": "prometheus" },
+                    "expr": "rate(process_cpu_seconds_total[1m]) * 100",
+                    "legendFormat": "cpu"
+                }
+            ]
+        }
+    ]
+}
