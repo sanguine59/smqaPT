@@ -47,8 +47,6 @@ export function initdb(): Promise<void> {
                 db.close(() => (e ? reject(e) : resolve()));
             }
         )
-
-        db.close()
     })
 
     
