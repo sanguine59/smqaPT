@@ -7,28 +7,6 @@ async function getLoginStatus() : Promise<number>{
     options.enableBidi()
     const driver = await new Builder().forBrowser("firefox").setFirefoxOptions(options).build()   
     const network = await Network(driver)
-
-    // await network.beforeRequestSent((e) => {
-    //     const request = e.request
-    //
-    //     if (request.method === "POST" && request.url.includes("/login")) {
-    //         console.log("POST:", request.url)
-    //         console.log("id: ", request.request)
-    //     }
-    // })
-
-    // await network.responseStarted((event) => {
-    //     if (event.request.method === "POST" && event.request.url.includes("/login")) {
-    //         count++
-    //         console.log("CALLBACK: ", count) 
-    //         console.log(event.request.url)
-    //         console.log(event.request.id)
-    //         console.log("status:", event.response?.status)
-    //         console.log("_status:", event.response?._status)
-    //         console.log(event.timestamp);
-    //         // assert(event.response?.status === 302)
-    //     }
-    // })
     driver.manage().setTimeouts({implicit: 2000, pageLoad: 15000})
 
 
@@ -95,3 +73,11 @@ try {
   console.error(error)
 }
 
+// jalanin pake tsx main.ts
+// this code of selenium test the login flow of BINUS bluejack website
+// it have two assertion condition, asserting a successful and failing login
+// successfull login would return a redirect 308 code, while failing would return error 401 code
+// the provided credentials for the login is always faulty since it would require the my real password
+// code would setup bidi options, launch firefox & configure the network options, sets up a network listener
+// then opens https://bluejack.binus.ac.id/prk/auth/login, and awaits for loginResponse  
+ 
